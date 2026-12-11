@@ -15,7 +15,7 @@ export function AdminLayout({ children }: AdminLayoutProps) {
       <SheetsPrefetcher />
       <AppTopbar />
       {/* Só o conteúdo rola; o menu reserva a própria altura, inclusive a safe area. */}
-      <main key={location.pathname} className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden p-4 md:p-6 lg:p-8">
+      <main key={location.pathname} data-admin-scroll className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden p-4 md:p-6 lg:p-8">
         <div className="mx-auto w-full max-w-6xl page-transition motion-reduce:animate-none">
           {children}
         </div>

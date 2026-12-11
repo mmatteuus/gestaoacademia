@@ -22,7 +22,7 @@ export function useAlunosPage() {
   const queryClient = useQueryClient();
   const refreshState = usePullToRefresh(async () => {
     await queryClient.invalidateQueries();
-  });
+  }, { scrollContainer: '[data-admin-scroll]' });
 
   const editingAluno = editingAlunoId
     ? alunosList.find((aluno) => aluno.id === editingAlunoId)

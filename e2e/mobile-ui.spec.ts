@@ -1,10 +1,8 @@
 import { test, expect } from '@playwright/test';
 
-const SENHA = 'gemeos.com';
-
 async function loginMobile(page: import('@playwright/test').Page) {
   await page.goto('/');
-  await page.getByRole('textbox', { name: /senha/i }).fill(SENHA);
+  await expect(page.getByRole('textbox', { name: /senha/i })).not.toHaveValue('');
   await page.getByRole('button', { name: /entrar/i }).click();
   await expect(page.getByRole('heading', { name: 'Dashboard' }).first()).toBeVisible({ timeout: 15000 });
 }
