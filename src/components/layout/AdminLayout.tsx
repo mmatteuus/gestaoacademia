@@ -11,15 +11,12 @@ interface AdminLayoutProps {
 export function AdminLayout({ children }: AdminLayoutProps) {
   const location = useLocation();
   return (
-    <div className="min-h-[100dvh] flex flex-col bg-background">
+    <div className="flex h-[calc(100vh-env(safe-area-inset-top))] flex-col overflow-hidden bg-background supports-[height:100dvh]:h-[calc(100dvh-env(safe-area-inset-top))]">
       <SheetsPrefetcher />
       <AppTopbar />
-      {/* pb deixa espaço para o BottomNav (~64px) + AppFooter (~28px) + safe-area sem sobrepor conteúdo */}
-      <main className="flex-1 overflow-x-hidden p-4 pb-[calc(80px+env(safe-area-inset-bottom))] md:p-6 lg:p-8">
-        <div
-          key={location.pathname}
-          className="mx-auto w-full max-w-6xl page-transition motion-reduce:animate-none"
-        >
+      {/* Só o conteúdo rola; o menu reserva a própria altura, inclusive a safe area. */}
+      <main key={location.pathname} className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden p-4 md:p-6 lg:p-8">
+        <div className="mx-auto w-full max-w-6xl page-transition motion-reduce:animate-none">
           {children}
         </div>
       </main>
