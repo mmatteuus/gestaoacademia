@@ -1,12 +1,48 @@
 import { test, expect } from '@playwright/test';
 
-const SENHA = 'gemeos.com';
-
 async function loginMobile(page: import('@playwright/test').Page) {
   await page.goto('/');
-  await page.getByRole('textbox', { name: /senha/i }).fill(SENHA);
+  await expect(page.getByRole('textbox', { name: /senha/i })).not.toHaveValue('');
   await page.getByRole('button', { name: /entrar/i }).click();
   await expect(page.getByRole('heading', { name: 'Dashboard' }).first()).toBeVisible({ timeout: 15000 });
+}
+
+for (const viewport of [{ width: 390, height: 844 }, { width: 1280, height: 720 }]) {
+  test(`bottom nav: fica na tela durante a rolagem (${viewport.width}px)`, async ({ page }) => {
+    await page.setViewportSize(viewport);
+    await page.route(/\/rows(?:\?|$)/, (route) => route.fulfill({ json: [] }));
+    await page.route(/\/status(?:\?|$)/, (route) => route.fulfill({ json: { ok: true } }));
+    await loginMobile(page);
+
+    const main = page.getByRole('main');
+    const nav = page.getByRole('navigation', { name: 'Navegação principal' });
+    for (const path of ['/', '/alunos', '/financeiro']) {
+      await page.goto(path);
+      await expect(nav).toBeVisible();
+      await expect(main.getByRole('heading').first()).toBeVisible();
+
+      const before = await nav.boundingBox();
+      const { scrolled, documentScroll, lastItemBottom } = await main.evaluate((element) => {
+        const footer = document.createElement('button');
+        footer.style.cssText = 'display:block;margin-top:200dvh';
+        footer.textContent = 'Última ação da página';
+        element.appendChild(footer);
+        element.scrollTop = element.scrollHeight;
+        return {
+          scrolled: element.scrollTop,
+          documentScroll: window.scrollY,
+          lastItemBottom: footer.getBoundingClientRect().bottom,
+        };
+      });
+
+      expect(scrolled).toBeGreaterThan(0);
+      expect(documentScroll).toBe(0);
+      const after = await nav.boundingBox();
+      expect(after).toEqual(before);
+      expect(lastItemBottom).toBeLessThan(after!.y);
+      expect(after!.y + after!.height).toBeCloseTo(viewport.height, 0);
+    }
+  });
 }
 
 test('bottom nav: clica em cada item primário e navega', async ({ page }) => {

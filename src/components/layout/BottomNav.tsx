@@ -26,7 +26,7 @@ export function BottomNav() {
     <>
       <nav
         aria-label="Navegação principal"
-        className="border-tech fixed inset-x-0 bottom-0 z-50 border-t border-border/80 bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl supports-[backdrop-filter]:bg-background/85"
+        className="border-tech relative z-50 shrink-0 border-t border-border/80 bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl supports-[backdrop-filter]:bg-background/85"
       >
         <p className="border-b border-border/40 pb-0.5 pt-1 text-center text-[10px] leading-none text-muted-foreground/70">
           Desenvolvido por{' '}

@@ -4,7 +4,7 @@ import { haptic } from '@/lib/haptics';
 /**
  * Pull-to-refresh simples, sem libs.
  *
- * Anexa listeners no elemento passado (ou no window se omitido) e dispara
+ * Observa gestos do contêiner informado (ou da página) e dispara
  * `onRefresh` quando o usuário puxa além do threshold. Devolve:
  *  - `pullDistance`: distância atual em px (0..threshold*1.5) para animar um
  *    indicador.
@@ -14,7 +14,7 @@ import { haptic } from '@/lib/haptics';
  */
 export function usePullToRefresh(
   onRefresh: () => Promise<unknown> | void,
-  options?: { threshold?: number; enabled?: boolean; scrollContainer?: HTMLElement | null }
+  options?: { threshold?: number; enabled?: boolean; scrollContainer?: HTMLElement | string | null }
 ) {
   const threshold = options?.threshold ?? 80;
   const enabled = options?.enabled ?? true;
@@ -25,11 +25,15 @@ export function usePullToRefresh(
 
   useEffect(() => {
     if (!enabled) return;
-    const container = options?.scrollContainer ?? document.documentElement;
+    const scrollContainer = options?.scrollContainer;
+    const element = typeof scrollContainer === 'string'
+      ? document.querySelector<HTMLElement>(scrollContainer)
+      : scrollContainer;
+    const container = element ?? document.documentElement;
 
     const onStart = (e: TouchEvent) => {
-      if (refreshing) return;
-      if (container.scrollTop > 0) return;
+      if (refreshing || container.scrollTop > 0) return;
+      if (element && (!(e.target instanceof Node) || !element.contains(e.target))) return;
       startY.current = e.touches[0].clientY;
     };
     const onMove = (e: TouchEvent) => {
