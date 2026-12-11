@@ -12,7 +12,8 @@ async function loginMobile(page: import('@playwright/test').Page) {
 for (const viewport of [{ width: 390, height: 844 }, { width: 1280, height: 720 }]) {
   test(`bottom nav: fica na tela durante a rolagem (${viewport.width}px)`, async ({ page }) => {
     await page.setViewportSize(viewport);
-    await page.route('**/api/**', (route) => route.fulfill({ json: { data: [] } }));
+    await page.route(/\/rows(?:\?|$)/, (route) => route.fulfill({ json: [] }));
+    await page.route(/\/status(?:\?|$)/, (route) => route.fulfill({ json: { ok: true } }));
     await loginMobile(page);
 
     const main = page.getByRole('main');
